@@ -16,7 +16,6 @@ import { useAppStore } from '@/lib/store';
 import { attendanceDays, subjectAttendance, weeklyTrend } from '@/lib/data';
 import type { AttendanceStatus } from '@/lib/types';
 
-/* ─── absence schema ─── */
 const absenceSchema = z.object({
   date:      z.string().min(1, 'Укажите дату'),
   subjectId: z.string().min(1, 'Выберите предмет'),
@@ -25,7 +24,6 @@ const absenceSchema = z.object({
 });
 type AbsenceForm = z.infer<typeof absenceSchema>;
 
-/* ─── calendar data ─── */
 const statusColor: Record<AttendanceStatus, string> = {
   present: 'bg-green-500',
   late:    'bg-orange-400',
@@ -48,7 +46,6 @@ const MAY_WEEKS = [
   { start: 20, days: ['2024-05-20','2024-05-21','2024-05-22','2024-05-23','2024-05-24','2024-05-25','2024-05-26'] },
   { start: 27, days: ['2024-05-27','2024-05-28','2024-05-29','2024-05-30','2024-05-31'] },
 ];
-
 const APR_WEEKS = [
   { start: 1,  days: ['2024-04-01','2024-04-02','2024-04-03','2024-04-04','2024-04-05','2024-04-06','2024-04-07'] },
   { start: 8,  days: ['2024-04-08','2024-04-09','2024-04-10','2024-04-11','2024-04-12','2024-04-13','2024-04-14'] },
@@ -56,14 +53,12 @@ const APR_WEEKS = [
   { start: 22, days: ['2024-04-22','2024-04-23','2024-04-24','2024-04-25','2024-04-26','2024-04-27','2024-04-28'] },
   { start: 29, days: ['2024-04-29','2024-04-30'] },
 ];
-
 const JUN_WEEKS = [
   { start: 1,  days: ['2024-06-03','2024-06-04','2024-06-05','2024-06-06','2024-06-07','2024-06-08','2024-06-09'] },
   { start: 10, days: ['2024-06-10','2024-06-11','2024-06-12','2024-06-13','2024-06-14','2024-06-15','2024-06-16'] },
   { start: 17, days: ['2024-06-17','2024-06-18','2024-06-19','2024-06-20','2024-06-21','2024-06-22','2024-06-23'] },
   { start: 24, days: ['2024-06-24','2024-06-25','2024-06-26','2024-06-27','2024-06-28','2024-06-29','2024-06-30'] },
 ];
-
 const MONTH_WEEKS = [APR_WEEKS, MAY_WEEKS, JUN_WEEKS];
 
 const statusMap: Record<string, AttendanceStatus> = {};
@@ -75,7 +70,6 @@ function getStatus(date: string): AttendanceStatus {
 function getDayNum(dateStr: string) {
   return parseInt(dateStr.split('-')[2], 10);
 }
-
 const weekDayLabels = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 
 export default function AttendancePage() {
@@ -94,11 +88,9 @@ export default function AttendancePage() {
     setTimeout(() => { setIsRefreshing(false); addToast('Данные обновлены', 'success'); }, 1200);
   };
 
-  /* ─── absence form ─── */
   const { register, handleSubmit, formState: { errors }, reset } = useForm<AbsenceForm>({
     resolver: zodResolver(absenceSchema),
   });
-
   const onAbsence = (data: AbsenceForm) => {
     void data;
     addToast('Заявка на отсутствие отправлена', 'success');
@@ -109,112 +101,105 @@ export default function AttendancePage() {
   return (
     <div className="flex flex-1 min-h-0">
       <div className="flex-1 flex flex-col min-h-0">
-        <Header title="Посещаемость" subtitle="Отслеживайте посещаемость, пропуски и опоздания по всем предметам" />
+        <Header title="Посещаемость" subtitle="Отслеживайте пропуски и опоздания по всем предметам" />
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6">
           {/* Stats row */}
-          <div className="grid grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-4">
-              <RadialProgress value={86} color="#3B82F6" size={80} />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-5 md:mb-6">
+            <div className="bg-white rounded-2xl p-4 md:p-5 shadow-sm flex items-center gap-3 md:gap-4">
+              <RadialProgress value={86} color="#3B82F6" size={64} />
               <div>
-                <p className="text-xs text-gray-400 mb-1">Общая посещаемость</p>
+                <p className="text-xs text-gray-400 mb-1">Посещаемость</p>
                 <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Хорошо</span>
-                <p className="text-xs text-gray-400 mt-2">Выше минимального порога (75%)</p>
-                <p className="text-xs text-green-500 mt-0.5">+6% к прошлому месяцу</p>
+                <p className="text-xs text-green-500 mt-1">+6% к прошлому</p>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center">
-                  <Shield size={18} className="text-green-600" />
+            <div className="bg-white rounded-2xl p-4 md:p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center">
+                  <Shield size={16} className="text-green-600" />
                 </div>
-                <span className="text-xs text-gray-400">Уважительные пропуски</span>
+                <span className="text-xs text-gray-400">Уваж. пропуски</span>
               </div>
-              <p className="text-3xl font-bold text-gray-900">5 <span className="text-base font-normal text-gray-400">дней</span></p>
-              <p className="text-xs text-gray-400 mt-1">из 10 разрешённых</p>
+              <p className="text-2xl md:text-3xl font-bold text-gray-900">5 <span className="text-sm font-normal text-gray-400">дн.</span></p>
               <div className="h-1.5 bg-gray-100 rounded-full mt-2">
                 <div className="h-1.5 bg-green-400 rounded-full" style={{ width: '50%' }} />
               </div>
               <p className="text-xs text-gray-400 mt-1">50% использовано</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 bg-orange-100 rounded-xl flex items-center justify-center">
-                  <Clock size={18} className="text-orange-500" />
+            <div className="bg-white rounded-2xl p-4 md:p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 bg-orange-100 rounded-xl flex items-center justify-center">
+                  <Clock size={16} className="text-orange-500" />
                 </div>
                 <span className="text-xs text-gray-400">Опоздания</span>
               </div>
-              <p className="text-3xl font-bold text-gray-900">3 <span className="text-base font-normal text-gray-400">раза</span></p>
-              <p className="text-xs text-gray-400 mt-1">в этом семестре</p>
-              <p className="text-xs text-orange-500 mt-3 font-medium">Старайтесь приходить вовремя</p>
+              <p className="text-2xl md:text-3xl font-bold text-gray-900">3 <span className="text-sm font-normal text-gray-400">раза</span></p>
+              <p className="text-xs text-orange-500 mt-2 font-medium hidden sm:block">Приходите вовремя</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
+            <div className="bg-white rounded-2xl p-4 md:p-5 shadow-sm">
               <p className="text-xs text-gray-400 mb-2">Тренд за неделю</p>
-              <MiniSparkline data={weeklyTrend} color="#8B5CF6" width={160} height={50} />
+              <MiniSparkline data={weeklyTrend} color="#8B5CF6" width={120} height={44} />
               <div className="flex justify-between text-xs text-gray-400 mt-1">
-                <span>50%</span><span>75%</span><span>100%</span>
+                <span>50%</span><span>100%</span>
               </div>
             </div>
           </div>
 
           {/* Calendar */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm mb-5">
-            <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-              <h3 className="font-bold text-gray-900">Календарь посещаемости</h3>
+          <div className="bg-white rounded-2xl p-4 md:p-6 shadow-sm mb-4 md:mb-5">
+            <div className="flex items-center justify-between mb-3 md:mb-4 flex-wrap gap-2">
+              <h3 className="font-bold text-gray-900 text-sm md:text-base">Календарь посещаемости</h3>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
                   disabled={monthIdx === 0}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft size={15} />
                 </button>
-                <span className="text-sm font-semibold text-gray-700 w-32 text-center">{MONTHS[monthIdx].label}</span>
+                <span className="text-sm font-semibold text-gray-700 w-28 md:w-32 text-center">{MONTHS[monthIdx].label}</span>
                 <button
                   onClick={() => setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))}
                   disabled={monthIdx === MONTHS.length - 1}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <ChevronRight size={15} />
                 </button>
               </div>
-              <div className="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
+              <div className="flex items-center gap-2 md:gap-4 text-xs text-gray-500 flex-wrap">
                 {[
                   { color: 'bg-green-500', label: 'Присутствовал' },
                   { color: 'bg-orange-400', label: 'Опоздание' },
                   { color: 'bg-red-500', label: 'Отсутствовал' },
-                  { color: 'bg-blue-400', label: 'Уваж. причина' },
                   { color: 'bg-gray-200', label: 'Выходной' },
                 ].map((l) => (
-                  <div key={l.label} className="flex items-center gap-1.5">
-                    <div className={`w-2.5 h-2.5 rounded-full ${l.color}`} />
-                    {l.label}
+                  <div key={l.label} className="flex items-center gap-1">
+                    <div className={`w-2 h-2 rounded-full ${l.color}`} />
+                    <span className="hidden sm:inline">{l.label}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <div className="grid" style={{ gridTemplateColumns: 'auto repeat(7, 1fr)' }}>
+              <div className="grid min-w-[280px]" style={{ gridTemplateColumns: 'auto repeat(7, 1fr)' }}>
                 <div />
                 {weekDayLabels.map((d) => (
                   <div key={d} className="text-center text-xs font-medium text-gray-400 py-2">{d}</div>
                 ))}
                 {weeks.map((week, wi) => (
                   <React.Fragment key={`week-${wi}`}>
-                    <div className="text-xs text-gray-400 flex items-center pr-3">{week.start}</div>
+                    <div className="text-xs text-gray-400 flex items-center pr-2">{week.start}</div>
                     {week.days.map((date) => {
                       const status = getStatus(date);
                       const dayN   = getDayNum(date);
                       return (
-                        <div key={date} className="flex flex-col items-center py-2 gap-1.5">
-                          <div
-                            className={`w-3 h-3 rounded-full ${statusColor[status]} cursor-pointer hover:scale-125 transition-transform`}
-                            title={`${date}: ${status}`}
-                          />
+                        <div key={date} className="flex flex-col items-center py-1.5 md:py-2 gap-1">
+                          <div className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full ${statusColor[status]} cursor-pointer hover:scale-125 transition-transform`} title={`${date}: ${status}`} />
                           <span className="text-xs text-gray-400">{dayN}</span>
                         </div>
                       );
@@ -228,71 +213,78 @@ export default function AttendancePage() {
             </div>
           </div>
 
+          {/* Quick actions on mobile */}
+          <div className="flex gap-2 mb-4 lg:hidden">
+            <button onClick={() => setAbsenceOpen(true)} className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 transition-colors">
+              📅 Сообщить об отсутствии
+            </button>
+            <button onClick={() => setCertOpen(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 bg-white text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors">
+              📄 Справка
+            </button>
+          </div>
+
           {/* Table */}
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-50">
-              <h3 className="font-bold text-gray-900">Посещаемость по предметам</h3>
+            <div className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4 border-b border-gray-50">
+              <h3 className="font-bold text-gray-900 text-sm md:text-base">По предметам</h3>
               <div className="flex items-center gap-2">
-                <button className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-50">
+                <button className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-50">
                   Все предметы <ChevronDown size={12} />
                 </button>
                 <button
                   onClick={() => addToast('Файл экспортирован', 'success')}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-50"
                 >
-                  <Download size={12} /> Экспорт
+                  <Download size={12} /> <span className="hidden sm:inline">Экспорт</span>
                 </button>
               </div>
             </div>
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-50">
-                  {['Предмет','Всего занятий','Посещено','Пропуски','Опоздания','Посещаемость',''].map((h) => (
-                    <th key={h} className="text-left text-xs font-medium text-gray-400 px-6 py-3">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {displayed.map((row) => (
-                  <tr
-                    key={row.subjectId}
-                    className="border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer"
-                    onClick={() => addToast(`Детали: ${row.subjectName}`, 'info')}
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-lg ${row.iconBg} flex items-center justify-center text-xs font-bold ${row.iconColor}`}>{row.iconLabel}</div>
-                        <div>
-                          <p className="text-sm font-semibold text-gray-900">{row.subjectName}</p>
-                          <p className="text-xs text-gray-400">{row.teacher}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-700 text-center">{row.totalClasses}</td>
-                    <td className="px-6 py-4 text-sm text-gray-700 text-center">{row.attended}</td>
-                    <td className="px-6 py-4 text-center">
-                      <span className={`text-sm font-semibold ${row.missed > 0 ? 'text-red-500' : 'text-gray-700'}`}>{row.missed}</span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className={`text-sm font-semibold ${row.late > 0 ? 'text-orange-500' : 'text-gray-700'}`}>{row.late}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1 h-2 bg-gray-100 rounded-full">
-                          <div className="h-2 rounded-full" style={{ width: `${row.percentage}%`, backgroundColor: row.percentage >= 80 ? '#22C55E' : row.percentage >= 70 ? '#F97316' : '#EF4444' }} />
-                        </div>
-                        <span className="text-sm font-semibold text-gray-700 w-10 text-right">{row.percentage}%</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4"><ChevronRight size={14} className="text-gray-300" /></td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[480px]">
+                <thead>
+                  <tr className="border-b border-gray-50">
+                    {['Предмет','Посещено','Пропуски','Опоздания','Посещаемость',''].map((h) => (
+                      <th key={h} className="text-left text-xs font-medium text-gray-400 px-4 md:px-6 py-3">{h}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {displayed.map((row) => (
+                    <tr key={row.subjectId} className="border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => addToast(`Детали: ${row.subjectName}`, 'info')}>
+                      <td className="px-4 md:px-6 py-3 md:py-4">
+                        <div className="flex items-center gap-2 md:gap-3">
+                          <div className={`w-7 h-7 md:w-8 md:h-8 rounded-lg ${row.iconBg} flex items-center justify-center text-xs font-bold ${row.iconColor}`}>{row.iconLabel}</div>
+                          <div>
+                            <p className="text-sm font-semibold text-gray-900">{row.subjectName}</p>
+                            <p className="text-xs text-gray-400 hidden md:block">{row.teacher}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 md:px-6 py-3 text-sm text-gray-700 text-center">{row.attended}</td>
+                      <td className="px-4 md:px-6 py-3 text-center">
+                        <span className={`text-sm font-semibold ${row.missed > 0 ? 'text-red-500' : 'text-gray-700'}`}>{row.missed}</span>
+                      </td>
+                      <td className="px-4 md:px-6 py-3 text-center">
+                        <span className={`text-sm font-semibold ${row.late > 0 ? 'text-orange-500' : 'text-gray-700'}`}>{row.late}</span>
+                      </td>
+                      <td className="px-4 md:px-6 py-3">
+                        <div className="flex items-center gap-2 md:gap-3">
+                          <div className="flex-1 h-2 bg-gray-100 rounded-full min-w-[40px]">
+                            <div className="h-2 rounded-full" style={{ width: `${row.percentage}%`, backgroundColor: row.percentage >= 80 ? '#22C55E' : row.percentage >= 70 ? '#F97316' : '#EF4444' }} />
+                          </div>
+                          <span className="text-sm font-semibold text-gray-700 w-9 text-right">{row.percentage}%</span>
+                        </div>
+                      </td>
+                      <td className="px-4 md:px-6 py-3"><ChevronRight size={14} className="text-gray-300" /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!showAll && subjectAttendance.length > 5 && (
               <div className="py-4 text-center border-t border-gray-50">
                 <button onClick={() => setShowAll(true)} className="flex items-center gap-1.5 mx-auto text-sm text-blue-500 font-medium hover:text-blue-600">
-                  Показать все предметы ({subjectAttendance.length}) <ChevronDown size={13} />
+                  Показать все ({subjectAttendance.length}) <ChevronDown size={13} />
                 </button>
               </div>
             )}
@@ -300,8 +292,8 @@ export default function AttendancePage() {
         </div>
       </div>
 
-      {/* Right panel */}
-      <div className="w-64 shrink-0 bg-white border-l border-gray-100 overflow-y-auto">
+      {/* Right panel — desktop only */}
+      <div className="hidden lg:block w-64 shrink-0 bg-white border-l border-gray-100 overflow-y-auto">
         <div className="p-5 border-b border-gray-100">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-1.5">
@@ -316,45 +308,14 @@ export default function AttendancePage() {
                 <div className="w-6 h-6 rounded-md bg-rose-100 flex items-center justify-center text-xs font-bold text-rose-600">EN</div>
                 <p className="text-xs font-semibold text-gray-800">Английский язык</p>
               </div>
-              <p className="text-xs text-red-500 font-medium">Посещаемость ниже минимального порога</p>
+              <p className="text-xs text-red-500 font-medium">Посещаемость ниже минимума</p>
               <p className="text-xs text-gray-400 mt-0.5">69%</p>
             </div>
             <div className="p-3 bg-orange-50 rounded-xl border border-orange-100">
               <p className="text-xs font-semibold text-gray-800 mb-1">2 пропуска подряд</p>
-              <p className="text-xs text-gray-500">Математика, 9 мая и 10 мая</p>
-              <p className="text-xs text-orange-500 mt-1">Старайтесь не пропускать занятия</p>
+              <p className="text-xs text-gray-500">Математика, 9–10 мая</p>
             </div>
           </div>
-          <button
-            onClick={() => addToast('Все предупреждения откроются скоро', 'info')}
-            className="text-xs text-blue-500 hover:text-blue-600 flex items-center gap-1 mt-3"
-          >
-            Все предупреждения <ChevronRight size={11} />
-          </button>
-        </div>
-
-        <div className="p-5 border-b border-gray-100">
-          <h4 className="font-semibold text-sm text-gray-800 mb-3">Как сохранить стипендию</h4>
-          <div className="space-y-2">
-            {[
-              { ok: true,  text: 'Держите общую посещаемость выше 75%' },
-              { ok: true,  text: 'Не более 10 пропусков без уважительной причины' },
-              { ok: false, text: 'Своевременно сообщайте об уважительных причинах' },
-            ].map((tip, i) => (
-              <div key={i} className="flex items-start gap-2">
-                <div className={`w-4 h-4 rounded-full flex items-center justify-center mt-0.5 shrink-0 text-xs ${tip.ok ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
-                  {tip.ok ? '✓' : '○'}
-                </div>
-                <p className="text-xs text-gray-600">{tip.text}</p>
-              </div>
-            ))}
-          </div>
-          <button
-            onClick={() => addToast('Информация о стипендии откроется скоро', 'info')}
-            className="text-xs text-blue-500 hover:text-blue-600 flex items-center gap-1 mt-3"
-          >
-            Узнать больше <ChevronRight size={11} />
-          </button>
         </div>
 
         <div className="p-5">
@@ -376,7 +337,7 @@ export default function AttendancePage() {
             ))}
           </div>
           <p className="text-xs text-gray-400 text-center mt-4 flex items-center justify-center gap-1.5">
-            Данные обновлены сегодня в 09:30
+            Обновлено в 09:30
             <button onClick={handleRefresh} className={`transition-transform ${isRefreshing ? 'animate-spin' : ''}`}>
               <RefreshCw size={11} className="text-gray-400" />
             </button>
@@ -389,7 +350,7 @@ export default function AttendancePage() {
         <form onSubmit={handleSubmit(onAbsence)} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">Дата *</label>
-            <input type="date" {...register('date')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400" />
+            <input type="date" {...register('date')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
             {errors.date && <p className="text-xs text-red-500 mt-1">{errors.date.message}</p>}
           </div>
           <div>
@@ -422,20 +383,15 @@ export default function AttendancePage() {
         </form>
       </Modal>
 
-      {/* Certificate modal */}
       <Modal open={certOpen} onClose={() => setCertOpen(false)} title="Запросить справку" size="sm">
         <div className="space-y-3">
-          <p className="text-sm text-gray-600">Выберите тип справки, которую хотите запросить:</p>
+          <p className="text-sm text-gray-600">Выберите тип справки:</p>
           {[
             { label: 'Справка о посещаемости', sub: 'Подтверждение посещения за семестр' },
             { label: 'Справка о пропуске',     sub: 'Подтверждение конкретного пропуска' },
-            { label: 'Справка для деканата',   sub: 'Официальный документ для деканата'  },
+            { label: 'Справка для деканата',   sub: 'Официальный документ' },
           ].map((opt) => (
-            <button
-              key={opt.label}
-              onClick={() => { addToast(`Запрос «${opt.label}» отправлен`, 'success'); setCertOpen(false); }}
-              className="w-full flex items-start gap-3 px-4 py-3 border border-gray-200 rounded-xl hover:bg-blue-50 hover:border-blue-200 text-left transition-colors"
-            >
+            <button key={opt.label} onClick={() => { addToast(`Запрос «${opt.label}» отправлен`, 'success'); setCertOpen(false); }} className="w-full flex items-start gap-3 px-4 py-3 border border-gray-200 rounded-xl hover:bg-blue-50 hover:border-blue-200 text-left transition-colors">
               <div>
                 <p className="text-sm font-medium text-gray-800">{opt.label}</p>
                 <p className="text-xs text-gray-400">{opt.sub}</p>

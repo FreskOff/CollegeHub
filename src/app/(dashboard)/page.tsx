@@ -22,26 +22,19 @@ const todayDate = new Date('2024-05-13');
 const todayLabel = `${DAYS_RU[todayDate.getDay()]}, ${todayDate.getDate()} ${MONTHS_RU[todayDate.getMonth()]} 2024`;
 
 const DAY_MAP: Record<string, string> = { Пн: '1', Вт: '2', Ср: '3', Чт: '4', Пт: '5' };
-const todayDow = String(todayDate.getDay()); // 1 = Monday
+const todayDow = String(todayDate.getDay());
 
 const todaySchedule = subjects
   .flatMap(s => s.schedule.map(sl => ({ ...sl, subject: s })))
   .filter(sl => DAY_MAP[sl.day] === todayDow)
   .sort((a, b) => a.time.localeCompare(b.time));
 
-const urgentTasks = tasks
-  .filter(t => t.status !== 'submitted' && t.deadline <= WEEK_END)
-  .sort((a, b) => a.deadline.localeCompare(b.deadline))
-  .slice(0, 4);
-
 const riskSubjects = subjects.filter(s => s.status === 'risk' || s.status === 'warning');
 
 const avgGrade = Math.round(subjects.reduce((sum, s) => sum + s.grade, 0) / subjects.length);
 const avgAttendance = Math.round(subjects.reduce((sum, s) => sum + s.attendance, 0) / subjects.length);
 const submittedCount = tasks.filter(t => t.status === 'submitted').length;
-const todayTasksCount = tasks.filter(
-  t => t.status !== 'submitted' && t.deadline === TODAY
-).length;
+const todayTasksCount = tasks.filter(t => t.status !== 'submitted' && t.deadline === TODAY).length;
 
 const gpaSparkline = [72, 75, 78, 74, 80, 82, 84, 81, 84, 86];
 const weeklyActivity = [3, 5, 4, 6, 5, 4, 7];
@@ -72,18 +65,18 @@ export default function HomePage() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {/* Hero header */}
-      <div className="bg-white border-b border-slate-200 px-8 py-6">
-        <div className="flex items-start justify-between">
+      <div className="bg-white border-b border-slate-200 px-4 py-4 md:px-8 md:py-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <motion.p
               initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-              className="text-sm text-slate-500 mb-1"
+              className="text-xs sm:text-sm text-slate-500 mb-1"
             >
               {todayLabel} · 2 курс
             </motion.p>
             <motion.h1
               initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.05 } }}
-              className="text-2xl font-bold text-slate-900"
+              className="text-xl sm:text-2xl font-bold text-slate-900"
             >
               Привет, Алексей! 👋
             </motion.h1>
@@ -110,91 +103,75 @@ export default function HomePage() {
               className="flex items-center gap-2 bg-slate-100 text-slate-700 text-sm font-medium px-4 py-2 rounded-xl hover:bg-slate-200 transition-colors"
             >
               <TrendingUp size={15} />
-              Аналитика
+              <span className="hidden sm:inline">Аналитика</span>
             </Link>
           </motion.div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto p-4 md:p-6">
         {/* Stats row */}
-        <div className="grid grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-5 md:mb-6">
           {[
             {
               icon: <TrendingUp size={18} className="text-blue-600" />,
-              bg: 'bg-blue-50',
-              label: 'Средний балл',
-              value: `${avgGrade}%`,
-              sub: '+6% к прошлому семестру',
-              subColor: 'text-green-600',
-              spark: gpaSparkline,
-              sparkColor: '#3B82F6',
+              bg: 'bg-blue-50', label: 'Средний балл', value: `${avgGrade}%`,
+              sub: '+6% к прошлому семестру', subColor: 'text-green-600',
+              spark: gpaSparkline, sparkColor: '#3B82F6',
             },
             {
               icon: <Calendar size={18} className="text-violet-600" />,
-              bg: 'bg-violet-50',
-              label: 'Посещаемость',
-              value: `${avgAttendance}%`,
-              sub: 'Выше минимума',
-              subColor: 'text-slate-500',
-              spark: weeklyActivity,
-              sparkColor: '#8B5CF6',
+              bg: 'bg-violet-50', label: 'Посещаемость', value: `${avgAttendance}%`,
+              sub: 'Выше минимума', subColor: 'text-slate-500',
+              spark: weeklyActivity, sparkColor: '#8B5CF6',
             },
             {
               icon: <Flame size={18} className="text-orange-600" />,
-              bg: 'bg-orange-50',
-              label: 'Срочных сегодня',
-              value: String(todayTasksCount),
+              bg: 'bg-orange-50', label: 'Срочных сегодня', value: String(todayTasksCount),
               sub: todayTasksCount > 0 ? 'Нужно сдать сегодня' : 'Всё сдано!',
               subColor: todayTasksCount > 0 ? 'text-red-500' : 'text-green-600',
-              spark: null,
-              sparkColor: '',
+              spark: null, sparkColor: '',
             },
             {
               icon: <CheckCircle2 size={18} className="text-green-600" />,
-              bg: 'bg-green-50',
-              label: 'Сдано за семестр',
-              value: String(submittedCount),
-              sub: `из ${tasks.length} заданий`,
-              subColor: 'text-slate-500',
-              spark: null,
-              sparkColor: '',
+              bg: 'bg-green-50', label: 'Сдано за семестр', value: String(submittedCount),
+              sub: `из ${tasks.length} заданий`, subColor: 'text-slate-500',
+              spark: null, sparkColor: '',
             },
           ].map((s, i) => (
             <motion.div
               key={s.label}
               custom={i} variants={card} initial="hidden" animate="show"
-              className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm"
+              className="bg-white rounded-2xl p-3 md:p-4 border border-slate-100 shadow-sm"
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2 md:mb-3">
                 <div className={`w-8 h-8 rounded-xl ${s.bg} flex items-center justify-center`}>
                   {s.icon}
                 </div>
                 {s.spark && (
-                  <MiniSparkline data={s.spark} color={s.sparkColor} width={60} height={28} />
+                  <MiniSparkline data={s.spark} color={s.sparkColor} width={50} height={24} />
                 )}
               </div>
-              <p className="text-xs text-slate-500 mb-1">{s.label}</p>
-              <p className="text-2xl font-bold text-slate-900">{s.value}</p>
-              <p className={`text-xs mt-0.5 ${s.subColor}`}>{s.sub}</p>
+              <p className="text-xs text-slate-500 mb-0.5 md:mb-1">{s.label}</p>
+              <p className="text-xl md:text-2xl font-bold text-slate-900">{s.value}</p>
+              <p className={`text-xs mt-0.5 ${s.subColor} hidden sm:block`}>{s.sub}</p>
             </motion.div>
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        {/* Schedule + Deadlines */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           {/* Today's schedule */}
           <motion.div
             custom={4} variants={card} initial="hidden" animate="show"
-            className="col-span-1 bg-white rounded-2xl border border-slate-100 shadow-sm p-5"
+            className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-5"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Calendar size={16} className="text-blue-600" />
                 <h2 className="text-sm font-semibold text-slate-900">Расписание сегодня</h2>
               </div>
-              <Link href="/attendance" className="text-xs text-blue-600 hover:underline">
-                Все
-              </Link>
+              <Link href="/attendance" className="text-xs text-blue-600 hover:underline">Все</Link>
             </div>
             {todaySchedule.length === 0 ? (
               <div className="text-center py-6">
@@ -209,8 +186,7 @@ export default function HomePage() {
                     initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.2 + i * 0.07 } }}
                     className="flex items-center gap-3"
                   >
-                    <div className="w-1 h-10 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: sl.subject.color }} />
+                    <div className="w-1 h-10 rounded-full flex-shrink-0" style={{ backgroundColor: sl.subject.color }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-slate-800 truncate">{sl.subject.name}</p>
                       <p className="text-xs text-slate-500">{sl.time} · {sl.room}</p>
@@ -227,16 +203,14 @@ export default function HomePage() {
           {/* Urgent tasks */}
           <motion.div
             custom={5} variants={card} initial="hidden" animate="show"
-            className="col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-5"
+            className="md:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-5"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Clock size={16} className="text-orange-600" />
                 <h2 className="text-sm font-semibold text-slate-900">Ближайшие дедлайны</h2>
               </div>
-              <Link href="/tasks" className="text-xs text-blue-600 hover:underline">
-                Все задания
-              </Link>
+              <Link href="/tasks" className="text-xs text-blue-600 hover:underline">Все задания</Link>
             </div>
             {liveUrgent.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8">
@@ -250,9 +224,9 @@ export default function HomePage() {
                     key={task.id}
                     initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25 + i * 0.07 } }}
                     onClick={() => router.push('/tasks')}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors text-left group"
+                    className="w-full flex items-center gap-3 p-2.5 md:p-3 rounded-xl hover:bg-slate-50 transition-colors text-left group"
                   >
-                    <div className={`w-9 h-9 rounded-xl ${task.subjectIconBg} flex items-center justify-center text-xs font-bold ${task.subjectIconColor} flex-shrink-0`}>
+                    <div className={`w-8 h-8 md:w-9 md:h-9 rounded-xl ${task.subjectIconBg} flex items-center justify-center text-xs font-bold ${task.subjectIconColor} flex-shrink-0`}>
                       {task.subjectIconLabel}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -261,7 +235,7 @@ export default function HomePage() {
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <DeadlineBadge deadline={task.deadline} />
-                      <ChevronRight size={14} className="text-slate-300 group-hover:text-slate-500 transition-colors" />
+                      <ChevronRight size={14} className="text-slate-300 group-hover:text-slate-500 transition-colors hidden sm:block" />
                     </div>
                   </motion.button>
                 ))}
@@ -270,20 +244,19 @@ export default function HomePage() {
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        {/* Risk subjects + Goals */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Risk subjects */}
           <motion.div
             custom={6} variants={card} initial="hidden" animate="show"
-            className="col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-5"
+            className="md:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-5"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-rose-500" />
                 <h2 className="text-sm font-semibold text-slate-900">Требуют внимания</h2>
               </div>
-              <Link href="/subjects" className="text-xs text-blue-600 hover:underline">
-                Все предметы
-              </Link>
+              <Link href="/subjects" className="text-xs text-blue-600 hover:underline">Все предметы</Link>
             </div>
             {riskSubjects.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8">
@@ -297,28 +270,25 @@ export default function HomePage() {
                     key={s.id}
                     initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.3 + i * 0.08 } }}
                     onClick={() => router.push('/subjects')}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors text-left group"
+                    className="w-full flex items-center gap-3 p-2.5 md:p-3 rounded-xl hover:bg-slate-50 transition-colors text-left group"
                   >
-                    <div className={`w-9 h-9 rounded-xl ${s.iconBg} flex items-center justify-center text-xs font-bold ${s.iconColor} flex-shrink-0`}>
+                    <div className={`w-8 h-8 md:w-9 md:h-9 rounded-xl ${s.iconBg} flex items-center justify-center text-xs font-bold ${s.iconColor} flex-shrink-0`}>
                       {s.iconLabel}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="text-sm font-medium text-slate-800">{s.name}</p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${s.status === 'risk' ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'}`}>
+                        <span className={`text-xs px-2 py-0.5 rounded-full hidden sm:inline ${s.status === 'risk' ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'}`}>
                           {s.status === 'risk' ? 'Риск' : 'Нужно подтянуть'}
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="flex-1 bg-slate-100 rounded-full h-1.5">
-                          <div
-                            className="h-1.5 rounded-full"
-                            style={{ width: `${s.grade}%`, backgroundColor: s.color }}
-                          />
+                          <div className="h-1.5 rounded-full" style={{ width: `${s.grade}%`, backgroundColor: s.color }} />
                         </div>
                         <span className="text-xs text-slate-500 flex-shrink-0">{s.grade}%</span>
                       </div>
-                      <p className="text-xs text-slate-400 mt-1 truncate">{s.recommendation}</p>
+                      <p className="text-xs text-slate-400 mt-1 truncate hidden sm:block">{s.recommendation}</p>
                     </div>
                     <ChevronRight size={14} className="text-slate-300 group-hover:text-slate-500 transition-colors flex-shrink-0" />
                   </motion.button>
@@ -330,23 +300,18 @@ export default function HomePage() {
           {/* Semester goals */}
           <motion.div
             custom={7} variants={card} initial="hidden" animate="show"
-            className="col-span-1 bg-white rounded-2xl border border-slate-100 shadow-sm p-5"
+            className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-5"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Target size={16} className="text-violet-600" />
                 <h2 className="text-sm font-semibold text-slate-900">Цели семестра</h2>
               </div>
-              <Link href="/profile" className="text-xs text-blue-600 hover:underline">
-                Изменить
-              </Link>
+              <Link href="/profile" className="text-xs text-blue-600 hover:underline">Изменить</Link>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3 md:space-y-4">
               {semesterGoals.map((g, i) => (
-                <motion.div
-                  key={g.id}
-                  initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.35 + i * 0.08 } }}
-                >
+                <motion.div key={g.id} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.35 + i * 0.08 } }}>
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm">{g.icon}</span>
@@ -359,10 +324,7 @@ export default function HomePage() {
                   <div className="w-full bg-slate-100 rounded-full h-1.5">
                     <div
                       className="h-1.5 rounded-full transition-all duration-700"
-                      style={{
-                        width: `${Math.min(100, (g.current / g.target) * 100)}%`,
-                        backgroundColor: g.color,
-                      }}
+                      style={{ width: `${Math.min(100, (g.current / g.target) * 100)}%`, backgroundColor: g.color }}
                     />
                   </div>
                 </motion.div>
@@ -376,12 +338,7 @@ export default function HomePage() {
               </div>
               <div className="flex gap-1 flex-wrap">
                 {subjects.map(s => (
-                  <div
-                    key={s.id}
-                    title={s.name}
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: s.color }}
-                  />
+                  <div key={s.id} title={s.name} className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
                 ))}
               </div>
             </div>

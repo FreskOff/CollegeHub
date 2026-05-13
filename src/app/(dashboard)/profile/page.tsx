@@ -84,11 +84,11 @@ export default function ProfilePage() {
     <div className="flex flex-col flex-1 min-h-0">
       <Header title="Профиль" subtitle="Управляйте своей учётной записью, достижениями и настройками" />
 
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-6">
         {/* Top row */}
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
           {/* User card */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm col-span-2">
+          <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm lg:col-span-2">
             <div className="flex items-start gap-5">
               <div className="relative shrink-0">
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-2xl font-bold">
@@ -108,7 +108,7 @@ export default function ProfilePage() {
                   <span className="text-xs bg-green-100 text-green-700 font-medium px-2.5 py-0.5 rounded-full">Активный студент</span>
                 </div>
                 <p className="text-xs text-gray-400 mb-3">ID: CH2022-1178</p>
-                <div className="grid grid-cols-2 gap-y-2 gap-x-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6">
                   {[
                     { icon: <Mail size={13} />, label: 'Email',         value: 'alex.ivanov@collegehub.ru' },
                     { icon: <Calendar size={13} />, label: 'Дата рождения', value: '12 мая 2004' },
@@ -155,7 +155,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Middle row */}
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
           {/* Education info */}
           <div className="bg-white rounded-2xl p-5 shadow-sm">
             <h3 className="font-bold text-gray-900 text-sm mb-3">Образовательная информация</h3>
@@ -237,7 +237,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Bottom row */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Summary */}
           <div className="bg-white rounded-2xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -346,7 +346,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Footer */}
-      <div className="bg-white border-t border-gray-100 px-6 py-3 flex justify-between items-center shrink-0">
+      <div className="bg-white border-t border-gray-100 px-4 md:px-6 py-3 flex flex-col sm:flex-row justify-between items-center gap-2 shrink-0">
         <span className="text-xs text-gray-400">© 2024 CollegeHub. Все права защищены.</span>
         <div className="flex gap-4">
           {['Помощь', 'Поддержка', 'Конфиденциальность'].map((l) => (
